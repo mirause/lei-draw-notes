@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>萬用繪圖記事本</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3a9ad9">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="離線繪圖記事本，可用資料夾分類筆記，混合 Markdown 文字、圖片、手繪畫布與便利貼白板，支援搜尋與 JSON 備份。介面像檔案總管加方格筆記本。">
 <style>
 :root{box-sizing:border-box;--bg:#e8eef0;--pane:#f8fbfb;--ink:#17323a;--line:#bfd0d4;--acc:#0b6e75;--on:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -149,5 +152,6 @@ TH.forEach((t,k)=>$('#theme').append(el('option',{value:k,textContent:t[0]})));$
 try{const k=localStorage.getItem('dn-theme');theme(k!==null?+k:matchMedia('(prefers-color-scheme:dark)').matches?8:0)}catch(e){theme(0)}
 (async()=>{try{db=await open();await new Promise(ok=>{const r=db.transaction('s').objectStore('s').get('data');r.onsuccess=()=>{if(r.result)S=r.result;ok()};r.onerror=ok})}catch(e){say('此瀏覽器無法儲存，請記得匯出備份')}H=[cl(S)];list();edit()})();
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
