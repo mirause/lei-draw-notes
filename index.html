@@ -22,7 +22,7 @@ dialog{background:var(--pane);color:var(--ink);border:1px solid var(--line);max-
 aside,main{overflow:auto;padding:10px 10px 10px 22px;min-width:0}aside{background:var(--pane);border-right:1px solid var(--line)}
 button,input,select,textarea{font:inherit;color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
 button{cursor:pointer}button.on{background:var(--acc);color:var(--on)}
-.row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;align-items:center}
+[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;align-items:center}
 .item{display:block;width:100%;text-align:left;border:0;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #title{font-size:22px;font-weight:700;width:100%;margin-bottom:8px}
 .blk{background:var(--pane);border:1px solid var(--line);border-radius:4px;padding:8px;margin-bottom:10px}
@@ -34,7 +34,7 @@ pre{overflow:auto;background:var(--bg);padding:8px}
 <body>
 <header><strong style="width:100%">雷的繪圖貼圖白板記事本</strong><button id="un">↶ 上一步</button><button id="re">↷ 下一步</button><button id="full" aria-label="全螢幕">［］</button><select id="theme" aria-label="佈景主題"></select><button id="helpB">說明</button><small id="status"></small></header>
 <button id="bar" aria-label="顯示或隱藏左欄"><span>▲</span><span>⋮</span><span>▼</span></button>
-<dialog id="help"><h3>用法</h3><p>左欄建立資料夾與筆記；右欄用「＋文字／圖片／手繪」加入內容。點右欄會自動收起左欄，按最左側長條可再打開；在長條上下滑動可捲動右欄。長條頂端▲、底端▼可上下翻頁。手繪區「移除」旁的 🔓 可鎖定或開放繪畫。上一步／下一步可復原編輯與筆畫。［］切換全螢幕。「匯出 JSON」寫出檔案，「讀取 JSON」載回，相同的筆記以檔案內容為準。刪除的筆記會先進回收筒，可還原；每篇可加標籤或移到其他資料夾。拖左欄的 ⠿ 到資料夾上即可搬移。白板按「連線」後依序點兩張便利貼頂端。版本紀錄在筆記最下方，約每 5 分鐘留一版。匯出 PDF：用頁面選單的 Export → PDF。文字中寫 [[筆記標題]] 可連到另一篇；公式寫 $x^2$ 或 $$\frac{a}{b}$$。</p><h3>Markdown 語法（寫完按「預覽」）</h3><pre># 大標題　## 中標題
+<dialog id="help"><h3>用法</h3><p>左欄建立資料夾與筆記；右欄用「＋文字／圖片／手繪」加入內容。點右欄會自動收起左欄，按最左側長條可再打開；在長條上下滑動可捲動右欄。長條頂端▲、底端▼可上下翻頁。手繪區「移除」旁的 🔓 可鎖定或開放繪畫。手繪區可選小／中／大（1／2／3 倍長）；「插入圖片」或「插入文字」後，可拖曳移動、用滑桿縮放與旋轉，按「確定」放上畫布。上一步／下一步可復原編輯與筆畫。［］切換全螢幕。「匯出 JSON」寫出檔案，「讀取 JSON」載回，相同的筆記以檔案內容為準。刪除的筆記會先進回收筒，可還原；每篇可加標籤或移到其他資料夾。拖左欄的 ⠿ 到資料夾上即可搬移。白板按「連線」後依序點兩張便利貼頂端。版本紀錄在筆記最下方，約每 5 分鐘留一版。匯出 PDF：用頁面選單的 Export → PDF。文字中寫 [[筆記標題]] 可連到另一篇；公式寫 $x^2$ 或 $$\frac{a}{b}$$。</p><h3>Markdown 語法（寫完按「預覽」）</h3><pre># 大標題　## 中標題
 **粗體**　*斜體*　~~刪除線~~　`程式碼`
 - 清單
 - [ ] 待辦　- [x] 完成
@@ -104,7 +104,7 @@ function grab(btn,o,folder){const g=el('span',{textContent:'⠿ '});g.style.touc
 g.onpointerup=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-f]')?.dataset.f;if(!t)return;if(folder){for(let p=t;p;p=S.folders.find(f=>f.id===p)?.p)if(p===o.id)return;o.p=t}else{if(o.f===t)return;o.f=t}save();list();if(o===N)edit()};btn.prepend(g)}
 function sure(b,fn){if(b.dataset.s)return fn();b.dataset.s=1;const t=b.textContent;b.textContent='再按一次確認';setTimeout(()=>{delete b.dataset.s;b.textContent=t},3000)}
 function addImg(f){if(!f||!N)return;const n=N,u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/im.width),c=el('canvas',{width:im.width*s,height:im.height*s});c.getContext('2d').drawImage(im,0,0,c.width,c.height);n.blocks.push({t:'img',v:c.toDataURL('image/webp',.85)});URL.revokeObjectURL(u);save();if(N===n)edit()};im.src=u}
-function draw(w,bar,b){const W=900,H=600,c=el('canvas',{width:W,height:H}),x=c.getContext('2d'),ink=el('canvas',{width:W,height:H}),g=ink.getContext('2d');
+function draw(w,bar,b){const W=900,H=600*(b.sz||1),c=el('canvas',{width:W,height:H}),x=c.getContext('2d'),ink=el('canvas',{width:W,height:H}),g=ink.getContext('2d');
 let tool='pen',s=null,base;
 const paint=()=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle=x.fillStyle='#cfdfe3';x.lineWidth=1;
 if(b.bg==='grid'||b.bg==='lines')for(let y=30;y<H;y+=30){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
@@ -113,22 +113,37 @@ if(b.bg==='dots'){x.fillStyle='#8fabb2';for(let i=30;i<W;i+=30)for(let y=30;y<H;
 const load=u=>{const im=new Image();im.onload=()=>{g.clearRect(0,0,W,H);g.drawImage(im,0,0);paint()};if(u)im.src=u;else{g.clearRect(0,0,W,H);paint()}};
 const commit=()=>{b.v=ink.toDataURL();save()};
 const color=el('input',{type:'color',value:'#17323a',ariaLabel:'顏色'}),size=el('input',{type:'range',min:1,max:30,value:4,ariaLabel:'粗細'});
-const tools=el('select',{ariaLabel:'工具',onchange:e=>{tool=e.target.value;words.hidden=tool!=='text';if(!words.hidden)words.focus()}});[['pen','原子筆'],['pencil','鉛筆'],['mark','螢光筆'],['erase','橡皮擦'],['line','直線'],['arrow','箭頭'],['rect','矩形'],['oval','圓形'],['text','文字']].forEach(([v,t])=>tools.append(el('option',{value:v,textContent:t})));
+const tools=el('select',{ariaLabel:'工具',onchange:e=>{tool=e.target.value;words.hidden=tool!=='text';if(!words.hidden)words.focus()}});[['pen','原子筆'],['pencil','鉛筆'],['mark','螢光筆'],['erase','橡皮擦'],['line','直線'],['arrow','箭頭'],['rect','矩形'],['oval','圓形']].forEach(([v,t])=>tools.append(el('option',{value:v,textContent:t})));
 const paper=el('select',{ariaLabel:'紙張',onchange:e=>{b.bg=e.target.value;paint();save()}});[['grid','方格紙'],['dots','點陣紙'],['lines','橫線紙'],['none','空白紙']].forEach(([v,t])=>paper.append(el('option',{value:v,textContent:t})));paper.value=b.bg;
 const words=el('input',{hidden:true,style:'width:100%',placeholder:'在這裡打字，再點畫布上要放的位置',ariaLabel:'要放上畫布的文字'});
+let obj=null,drag=null;
+const place=k=>{const wd=obj.im.width*obj.s,hg=obj.im.height*obj.s;k.save();k.globalAlpha=1;k.globalCompositeOperation='source-over';k.translate(obj.x,obj.y);k.rotate(obj.r*Math.PI/180);k.drawImage(obj.im,-wd/2,-hg/2,wd,hg);if(k===x){k.setLineDash([10,6]);k.strokeStyle='#e0457b';k.lineWidth=3;k.strokeRect(-wd/2,-hg/2,wd,hg)}k.restore()};
+const float=()=>{paint();if(obj)place(x)};
+const done=()=>{obj=null;drag=null;panel.hidden=true;paint()};
+const zoom=el('input',{type:'range',min:10,max:400,oninput:()=>{obj.s=obj.k*zoom.value/100;float()}}),turn=el('input',{type:'range',min:-180,max:180,oninput:()=>{obj.r=+turn.value;float()}});
+const mk=()=>{const k=el('canvas'),q=k.getContext('2d'),f=+fs.value,font=f+'px sans-serif',ls=(ta.value||'文字').split('\n');q.font=font;k.width=Math.ceil(Math.max(...ls.map(t=>q.measureText(t).width)))+12;k.height=Math.ceil(ls.length*f*1.3)+8;q.font=font;q.textBaseline='top';q.fillStyle=ink2.value;ls.forEach((t,i)=>q.fillText(t,6,6+i*f*1.3));return k};
+const redraw=()=>{if(obj){obj.im=mk();float()}};
+const ta=el('textarea',{placeholder:'輸入文字',oninput:redraw}),fs=el('select',{ariaLabel:'字體大小',onchange:redraw},...[24,36,48,72,96,144].map(v=>el('option',{value:v,textContent:'字級 '+v,selected:v===48}))),ink2=el('input',{type:'color',value:'#17323a',ariaLabel:'文字顏色',oninput:redraw});
+ta.style.minHeight='60px';const tbox=el('div',{},ta,fs,ink2);
+const panel=el('div',{hidden:true,className:'row'},tbox,el('label',{},'縮放 ',zoom),el('label',{},'旋轉 ',turn),el('button',{textContent:'✔ 確定',onclick:()=>{if(b.lock)return say('已鎖定，請先解鎖');place(g);commit();done()}}),el('button',{textContent:'✖ 取消',onclick:done}));
+panel.style.cssText='position:sticky;top:0;z-index:2;background:var(--pane)';tbox.style.width='100%';w.append(panel);
+const start=(im,k,text)=>{const r=c.getBoundingClientRect(),cy=(innerHeight/2-r.top)*H/r.height;obj={im,s:k,k,r:0,x:W/2,y:Math.max(100,Math.min(H-100,cy))};zoom.value=100;turn.value=0;tbox.hidden=!text;panel.hidden=false;float();say('拖曳物件可移動，調好後按確定')};
+const pick=el('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);start(im,Math.min(1,450/im.width),false)};im.onerror=()=>say('無法讀取這張圖片');im.src=u}});
+const sz=el('select',{ariaLabel:'手繪區大小',onchange:e=>{const v=+e.target.value,h=600*v;if(b.lock||(h<H&&g.getImageData(0,h,W,H-h).data.some((x,i)=>i%4===3&&x))){say(b.lock?'已鎖定，請先解鎖':'下方還有內容，無法縮小');e.target.value=b.sz||1;return}b.sz=v;save();edit()}},...['小','中','大'].map((t,k)=>el('option',{value:k+1,textContent:t})));sz.value=b.sz||1;
+bar.append(sz,el('button',{textContent:'插入圖片',onclick:()=>b.lock?say('已鎖定，請先解鎖'):pick.click()}),el('button',{textContent:'插入文字',onclick:()=>{if(b.lock)return say('已鎖定，請先解鎖');ta.value='';ink2.value=color.value;start(mk(),1,true);ta.focus({preventScroll:true})}}),pick);
 bar.append(tools,color,size,paper,el('button',{textContent:'匯出 PNG',onclick:()=>c.toBlob(k=>file('drawing.png',k))}),words);
 const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
 const style=e=>{g.globalCompositeOperation=tool==='erase'?'destination-out':'source-over';g.globalAlpha=tool==='mark'?.3:tool==='pencil'?.6:1;g.strokeStyle=g.fillStyle=color.value;const p=e.pointerType==='pen'?e.pressure*2:1;g.lineWidth=size.value*(tool==='mark'||tool==='erase'?4:p);g.lineCap=g.lineJoin='round'};
 let pts=[];
-c.onpointerdown=e=>{if(b.lock||!e.isPrimary)return;c.setPointerCapture(e.pointerId);const p=pos(e);if(tool==='text'&&!words.value){words.focus();return}
+c.onpointerdown=e=>{if(b.lock||!e.isPrimary)return;c.setPointerCapture(e.pointerId);const p=pos(e);if(obj){drag=[p[0]-obj.x,p[1]-obj.y];return}if(tool==='text'&&!words.value){words.focus();return}
 if(tool==='text'){style(e);g.font=14+size.value*3+'px sans-serif';g.fillText(words.value,...p);paint();commit();return}
 s=p;pts=[p];base=g.getImageData(0,0,W,H);c.onpointermove(e)};
-c.onpointermove=e=>{if(!s||!e.isPrimary)return;const p=pos(e),[a,d]=s;g.putImageData(base,0,0);style(e);g.beginPath();
+c.onpointermove=e=>{if(obj&&drag){const p=pos(e);obj.x=p[0]-drag[0];obj.y=p[1]-drag[1];float();return}if(!s||!e.isPrimary)return;const p=pos(e),[a,d]=s;g.putImageData(base,0,0);style(e);g.beginPath();
 if(tool==='line'||tool==='arrow'){g.moveTo(a,d);g.lineTo(...p);if(tool==='arrow'){const t=Math.atan2(p[1]-d,p[0]-a),L=12+ +size.value*2;for(const o of[-.5,.5]){g.moveTo(...p);g.lineTo(p[0]-L*Math.cos(t+o),p[1]-L*Math.sin(t+o))}}}
 else if(tool==='rect')g.rect(a,d,p[0]-a,p[1]-d);
 else if(tool==='oval')g.ellipse((a+p[0])/2,(d+p[1])/2,Math.abs(p[0]-a)/2,Math.abs(p[1]-d)/2,0,0,7);
 else{pts.push(p);g.moveTo(a,d);pts.forEach(q=>g.lineTo(...q))}g.stroke();paint()};
-c.onpointerup=c.onpointercancel=()=>{if(s){s=null;commit()}};
+c.onpointerup=c.onpointercancel=()=>{drag=null;if(s){s=null;commit()}};
 const dot=el('button',{className:'dot'}),state=()=>{dot.textContent=b.lock?'🔒':'🔓';dot.ariaLabel=b.lock?'已鎖定，按一下開放繪畫':'按一下鎖定繪畫';dot.classList.toggle('on',!!b.lock);c.style.touchAction=b.lock?'auto':'none'};
 dot.onclick=()=>{b.lock=!b.lock;state();save()};state();w.lockBtn=dot;load(b.v);w.append(c)}
 $('#addF').onclick=()=>{const f={id:uid(),name:'新資料夾',p:F};S.folders.push(f);F=f.id;save();tree();list();$('#renF').click()};
