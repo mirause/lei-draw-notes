@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/build-apk.yml', 'index.html']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -90,3 +92,10 @@ jobs:
         with:
           name: com.mirause.leidrawnotes-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to Release
+        run: cp app/build/outputs/apk/debug/app-debug.apk hui-tu-ji-shi.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: APK
+          files: hui-tu-ji-shi.apk
