@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p electron-app
           cp index.html electron-app/index.html
-          cp icon-512.png electron-app/icon.png
+          cp icon-v2-512.png electron-app/icon.png
           cat > electron-app/main.js <<'EOF'
           const { app, BrowserWindow } = require('electron');
           const path = require('path');
