@@ -12,7 +12,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#0f1c20;--pane:#172a30;--ink:#dcebee;--line:#35525a;--acc:#55c2c9;--on:#082024}
 *{box-sizing:inherit}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;display:grid;grid-template-columns:min(270px,68vw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-header{grid-column:1/-1;display:flex;gap:6px;padding:6px 8px;background:var(--pane);border-bottom:1px solid var(--line);align-items:center;flex-wrap:nowrap;overflow-x:auto;min-width:0}header>*{flex:none;white-space:nowrap}
+header{grid-column:1/-1;display:flex;gap:6px;padding:6px 8px;background:var(--pane);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap;overflow-x:visible;min-width:0}header>*{flex:none;white-space:nowrap}
 body.hide{grid-template-columns:minmax(0,1fr)}body.hide aside{display:none}
 .dot.on{background:var(--acc)}
 #bar{touch-action:none;position:fixed;left:0;top:25%;height:50%;width:16px;padding:0;z-index:20;background:rgba(128,128,128,.08);color:var(--ink);border:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-radius:0 8px 8px 0}
@@ -32,7 +32,7 @@ pre{overflow:auto;background:var(--bg);padding:8px}
 </style>
 </head>
 <body>
-<header><strong>雷的繪圖貼圖白板記事本</strong><button id="un">↶ 上一步</button><button id="re">↷ 下一步</button><input id="q" type="search" placeholder="搜尋全部筆記" style="width:150px"><button id="full" aria-label="全螢幕">［］</button><select id="theme" aria-label="佈景主題"></select><button id="helpB">說明</button><button id="exp">匯出 JSON</button><button id="impB">讀取 JSON</button><input type="file" id="imp" accept=".json" hidden><small id="status"></small></header>
+<header><strong>雷的繪圖貼圖白板記事本</strong><button id="exp">匯出 JSON</button><button id="impB">讀取 JSON</button><button id="un">↶ 上一步</button><button id="re">↷ 下一步</button><input id="q" type="search" placeholder="搜尋全部筆記" style="width:150px"><button id="full" aria-label="全螢幕">［］</button><select id="theme" aria-label="佈景主題"></select><button id="helpB">說明</button><input type="file" id="imp" accept=".json" hidden><small id="status"></small></header>
 <button id="bar" aria-label="顯示或隱藏左欄"><span>▲</span><span>⋮</span><span>▼</span></button>
 <dialog id="help"><h3>用法</h3><p>左欄建立資料夾與筆記；右欄用「＋文字／圖片／手繪」加入內容。點右欄會自動收起左欄，按最左側長條可再打開；在長條上下滑動可捲動右欄。長條頂端▲、底端▼可上下翻頁。手繪區「移除」旁的 🔓 可鎖定或開放繪畫。手繪區可選小／中／大（1／2／3 倍長）；「插入圖片」或「插入文字」後，可拖曳移動、用滑桿縮放與旋轉，按「確定」放上畫布。上一步／下一步可復原編輯與筆畫。［］切換全螢幕。「匯出 JSON」寫出檔案，「讀取 JSON」載回，相同的筆記以檔案內容為準。刪除的筆記會先進回收筒，可還原；每篇可加標籤或移到其他資料夾。按住左欄的資料夾或筆記不放，再拖到目標資料夾即可搬移。白板按「連線」後依序點兩張便利貼頂端。版本紀錄在筆記最下方，約每 5 分鐘留一版。匯出 PDF：用頁面選單的 Export → PDF。文字中寫 [[筆記標題]] 可連到另一篇；公式寫 $x^2$ 或 $$\frac{a}{b}$$。</p><h3>Markdown 語法（寫完按「預覽」）</h3><pre># 大標題　## 中標題
 **粗體**　*斜體*　~~刪除線~~　`程式碼`
