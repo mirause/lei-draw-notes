@@ -12,7 +12,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#0f1c20;--pane:#172a30;--ink:#dcebee;--line:#35525a;--acc:#55c2c9;--on:#082024}
 *{box-sizing:inherit}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;display:grid;grid-template-columns:min(270px,68vw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-header{grid-column:1/-1;display:flex;gap:6px;padding:6px 8px;background:var(--pane);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+header{grid-column:1/-1;display:flex;gap:6px;padding:6px 8px;background:var(--pane);border-bottom:1px solid var(--line);align-items:center;flex-wrap:nowrap;overflow-x:auto;min-width:0}header>*{flex:none;white-space:nowrap}
 body.hide{grid-template-columns:minmax(0,1fr)}body.hide aside{display:none}
 .dot.on{background:var(--acc)}
 #bar{touch-action:none;position:fixed;left:0;top:25%;height:50%;width:16px;padding:0;z-index:20;background:rgba(128,128,128,.08);color:var(--ink);border:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-radius:0 8px 8px 0}
@@ -23,7 +23,7 @@ aside,main{overflow:auto;padding:10px 10px 10px 22px;min-width:0}aside{backgroun
 button,input,select,textarea{font:inherit;color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
 button{cursor:pointer}button.on{background:var(--acc);color:var(--on)}
 [hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;align-items:center}
-.item{display:block;width:100%;text-align:left;border:0;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:block;width:100%;text-align:left;border:0;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #title{font-size:22px;font-weight:700;width:100%;margin-bottom:8px}
 .blk{background:var(--pane);border:1px solid var(--line);border-radius:4px;padding:8px;margin-bottom:10px}
 textarea{width:100%;min-height:110px;resize:vertical}img{max-width:100%}
@@ -32,9 +32,9 @@ pre{overflow:auto;background:var(--bg);padding:8px}
 </style>
 </head>
 <body>
-<header><strong style="width:100%">雷的繪圖貼圖白板記事本</strong><button id="un">↶ 上一步</button><button id="re">↷ 下一步</button><button id="full" aria-label="全螢幕">［］</button><select id="theme" aria-label="佈景主題"></select><button id="helpB">說明</button><small id="status"></small></header>
+<header><strong>雷的繪圖貼圖白板記事本</strong><button id="un">↶ 上一步</button><button id="re">↷ 下一步</button><input id="q" type="search" placeholder="搜尋全部筆記" style="width:150px"><button id="full" aria-label="全螢幕">［］</button><select id="theme" aria-label="佈景主題"></select><button id="helpB">說明</button><button id="exp">匯出 JSON</button><button id="impB">讀取 JSON</button><input type="file" id="imp" accept=".json" hidden><small id="status"></small></header>
 <button id="bar" aria-label="顯示或隱藏左欄"><span>▲</span><span>⋮</span><span>▼</span></button>
-<dialog id="help"><h3>用法</h3><p>左欄建立資料夾與筆記；右欄用「＋文字／圖片／手繪」加入內容。點右欄會自動收起左欄，按最左側長條可再打開；在長條上下滑動可捲動右欄。長條頂端▲、底端▼可上下翻頁。手繪區「移除」旁的 🔓 可鎖定或開放繪畫。手繪區可選小／中／大（1／2／3 倍長）；「插入圖片」或「插入文字」後，可拖曳移動、用滑桿縮放與旋轉，按「確定」放上畫布。上一步／下一步可復原編輯與筆畫。［］切換全螢幕。「匯出 JSON」寫出檔案，「讀取 JSON」載回，相同的筆記以檔案內容為準。刪除的筆記會先進回收筒，可還原；每篇可加標籤或移到其他資料夾。拖左欄的 ⠿ 到資料夾上即可搬移。白板按「連線」後依序點兩張便利貼頂端。版本紀錄在筆記最下方，約每 5 分鐘留一版。匯出 PDF：用頁面選單的 Export → PDF。文字中寫 [[筆記標題]] 可連到另一篇；公式寫 $x^2$ 或 $$\frac{a}{b}$$。</p><h3>Markdown 語法（寫完按「預覽」）</h3><pre># 大標題　## 中標題
+<dialog id="help"><h3>用法</h3><p>左欄建立資料夾與筆記；右欄用「＋文字／圖片／手繪」加入內容。點右欄會自動收起左欄，按最左側長條可再打開；在長條上下滑動可捲動右欄。長條頂端▲、底端▼可上下翻頁。手繪區「移除」旁的 🔓 可鎖定或開放繪畫。手繪區可選小／中／大（1／2／3 倍長）；「插入圖片」或「插入文字」後，可拖曳移動、用滑桿縮放與旋轉，按「確定」放上畫布。上一步／下一步可復原編輯與筆畫。［］切換全螢幕。「匯出 JSON」寫出檔案，「讀取 JSON」載回，相同的筆記以檔案內容為準。刪除的筆記會先進回收筒，可還原；每篇可加標籤或移到其他資料夾。按住左欄的資料夾或筆記不放，再拖到目標資料夾即可搬移。白板按「連線」後依序點兩張便利貼頂端。版本紀錄在筆記最下方，約每 5 分鐘留一版。匯出 PDF：用頁面選單的 Export → PDF。文字中寫 [[筆記標題]] 可連到另一篇；公式寫 $x^2$ 或 $$\frac{a}{b}$$。</p><h3>Markdown 語法（寫完按「預覽」）</h3><pre># 大標題　## 中標題
 **粗體**　*斜體*　~~刪除線~~　`程式碼`
 - 清單
 - [ ] 待辦　- [x] 完成
@@ -43,12 +43,48 @@ pre{overflow:auto;background:var(--bg);padding:8px}
 | 欄一 | 欄二 |
 |---|---|
 | 甲 | 乙 |
-``` 程式碼區塊 ```</pre><form method="dialog"><button>關閉</button></form></dialog>
+``` 程式碼區塊 ```</pre><h3>白板</h3><p>「＋便利貼」新增，拖 ⠿ 移動。連線：按「連線」，先點起點的 ⠿，再點終點的 ⠿，箭頭指向終點。刪線：按「刪線」後點要刪的線。操作完再按一次按鈕關閉。</p>
+<h3>Markdown 範例</h3><pre># 筆記標題
+## 今日重點
+這是 **重要** 的事，這是 *補充*，~~已取消~~。
+
+- 蘋果
+- 香蕉
+1. 第一步
+2. 第二步
+
+- [x] 備份筆記
+- [ ] 整理圖片
+
+> 這是引用的文字
+
+| 品項 | 數量 | 備註 |
+|---|---|---|
+| 筆 | 2 | 藍色 |
+| 紙 | 10 | A4 |
+
+[維基百科](https://zh.wikipedia.org)
+參考 [[另一篇筆記的標題]]
+
+```
+print("hello")
+```</pre>
+<h3>公式範例（LaTeX）</h3><p>行內用 $...$，獨立一行用 $$...$$。一般文字的金額符號 $ 成對出現時也會被當成公式。</p><pre>次方與下標  $x^2$  $a_1$
+分數        $\frac{a}{b}$
+根號        $\sqrt{2}$  $\sqrt[3]{8}$
+希臘字母    $\alpha \beta \pi \Delta$
+運算符號    $\times \div \pm \le \ge \ne \approx$
+向量        $\vec{F}=m\vec{a}$
+二次公式    $$x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$$
+總和        $$\sum_{i=1}^{n} i=\frac{n(n+1)}{2}$$
+積分        $$\int_0^1 x^2\,dx=\frac13$$
+極限        $$\lim_{x\to 0}\frac{\sin x}{x}=1$$
+矩陣        $$\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}$$
+化學式      $\mathrm{H_2O}$  $\mathrm{CO_2}$</pre>
+<form method="dialog"><button>關閉</button></form></dialog>
 <aside>
-<div class="row"><button id="addF">＋資料夾</button><button id="renF">改名</button><button id="delF">刪除</button></div>
+<div class="row"><button id="addF">＋資料夾</button><button id="renF">改名</button><button id="delF">刪除</button><select id="mv" aria-label="搬移目前資料夾" style="width:100%"></select></div>
 <div id="tree"></div>
-<div class="row" style="margin-top:12px"><button id="exp">匯出 JSON</button><button id="impB">讀取 JSON</button><input type="file" id="imp" accept=".json" hidden></div>
-<input id="q" placeholder="搜尋全部筆記" style="width:100%">
 <div class="row" style="margin-top:6px"><button id="addN">＋新筆記</button></div>
 <div id="list"></div>
 </aside>
@@ -61,7 +97,9 @@ let S={folders:[{id:'root',name:'我的知識庫',p:null}],notes:[]},F='root',N=
 const say=t=>$('#status').textContent=t;
 (async()=>{try{dl=await window.claude?.use('downloads')}catch(e){}})();
 function open(){return new Promise((ok,no)=>{const r=indexedDB.open('drawnote',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=no})}
-let H=[],h=0;
+let H=[],h=0;const shut=new Set();
+const under=(t,id)=>{for(let p=t;p;p=S.folders.find(f=>f.id===p)?.p)if(p===id)return true;return false};
+function movers(){const s=$('#mv');s.hidden=F==='root';s.replaceChildren(el('option',{value:'',textContent:'搬移目前資料夾到…'}),...S.folders.filter(f=>!under(f.id,F)).map(f=>el('option',{value:f.id,textContent:f.name})));s.onchange=()=>{const f=S.folders.find(f=>f.id===F);if(f&&s.value){f.p=s.value;shut.delete(s.value);save();list()}}}
 const cl=o=>Array.isArray(o)?o.map(cl):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,cl(v)])):o;
 function save(){clearTimeout(timer);say('儲存中…');timer=setTimeout(rec,400)}
 function rec(){clearTimeout(timer);timer=0;const o=H[h]?.notes.find(x=>x.id===N?.id);if(o&&JSON.stringify(o.blocks)!==JSON.stringify(N.blocks)&&!(Date.now()-N.ver?.[0]?.t<3e5))N.ver=[{t:Date.now(),title:o.title,blocks:cl(o.blocks)},...(N.ver||[])].slice(0,8);H.splice(h+1);H.push(cl(S));if(H.length>40)H.shift();h=H.length-1;persist()}
@@ -70,8 +108,8 @@ function persist(){try{const t=db.transaction('s','readwrite');t.objectStore('s'
 async function file(name,data){if(window.AndroidBridge){const buf=new Uint8Array(await data.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));AndroidBridge.saveFile(name,btoa(s));return}
 if(dl){try{await dl.save({filename:name,data})}catch(e){say('未下載')}return}
 const a=el('a',{href:URL.createObjectURL(data),download:name});a.click()}
-function tree(){const box=$('#tree');box.replaceChildren();(function walk(p,d){S.folders.filter(f=>f.p===p).forEach(f=>{const b=el('button',{className:'item'+(f.id===F?' on':''),textContent:'📁 '+f.name,onclick:()=>{F=f.id;$('#q').value='';tree();list()}});b.style.paddingLeft=8+d*14+'px';b.dataset.f=f.id;if(f.id!=='root')grab(b,f,true);box.append(b);S.notes.filter(n=>n.f===f.id&&!n.del).forEach(n=>{const a=el('button',{className:'item'+(n===N?' on':''),textContent:'📄 '+(n.title||'未命名'),onclick:()=>{N=n;F=n.f;list();edit()}});a.style.paddingLeft=22+d*14+'px';a.dataset.f=f.id;grab(a,n);box.append(a)});walk(f.id,d+1)})})(null,0);const bin=S.notes.filter(n=>n.del);if(bin.length){box.append(el('small',{textContent:'🗑 回收筒'}));bin.forEach(n=>box.append(el('button',{className:'item'+(n===N?' on':''),textContent:n.title||'未命名',onclick:()=>{N=n;list();edit()}})))}}
-function list(){tree();const q=$('#q').value.toLowerCase(),box=$('#list');box.replaceChildren();
+function tree(){const box=$('#tree');box.replaceChildren();(function walk(p,d){S.folders.filter(f=>f.p===p).forEach(f=>{const b=el('button',{className:'item'+(f.id===F?' on':''),textContent:'📁 '+f.name+'（'+(S.folders.filter(c=>c.p===f.id).length+S.notes.filter(n=>n.f===f.id&&!n.del).length)+'）',onclick:()=>{shut.has(f.id)?shut.delete(f.id):shut.add(f.id);F=f.id;$('#q').value='';list()}});const arrow=el('span',{textContent:shut.has(f.id)?'▸ ':'▾ '});arrow.dataset.t=1;arrow.style.padding='4px 8px';b.prepend(arrow);b.style.paddingLeft=8+d*14+'px';b.dataset.f=f.id;if(f.id!=='root')grab(b,f,true);box.append(b);(shut.has(f.id)?[]:S.notes.filter(n=>n.f===f.id&&!n.del)).forEach(n=>{const a=el('button',{className:'item'+(n===N?' on':''),textContent:'📄 '+(n.title||'未命名'),onclick:()=>{N=n;F=n.f;list();edit()}});a.style.paddingLeft=22+d*14+'px';a.dataset.f=f.id;grab(a,n);box.append(a)});if(!shut.has(f.id))walk(f.id,d+1)})})(null,0);movers();const bin=S.notes.filter(n=>n.del);if(bin.length){box.append(el('small',{textContent:'🗑 回收筒'}));bin.forEach(n=>box.append(el('button',{className:'item'+(n===N?' on':''),textContent:n.title||'未命名',onclick:()=>{N=n;list();edit()}})))}}
+function list(){tree();$('#tree').hidden=!!$('#q').value;const q=$('#q').value.toLowerCase(),box=$('#list');box.replaceChildren();
 if(!q)return;const r=S.notes.filter(n=>!n.del&&(n.title+' '+(n.tags||'')+' '+n.blocks.filter(b=>b.t==='text').map(b=>b.v).join(' ')).toLowerCase().includes(q));
 r.forEach(n=>box.append(el('button',{className:'item'+(n===N?' on':''),textContent:n.title||'未命名',onclick:()=>{N=n;list();edit()}})));
 if(!r.length)box.append(el('small',{textContent:'找不到符合的筆記'}))}
@@ -94,15 +132,25 @@ bar.append(el('button',{textContent:'↑',ariaLabel:'上移',onclick:()=>move(-1
 function extra(m,n){const back=S.notes.filter(x=>!x.del&&x!==n&&n.title&&x.blocks.some(b=>b.t==='text'&&b.v.includes('[['+n.title+']]')));
 if(back.length)m.append(el('div',{className:'row'},'連到本篇：',...back.map(x=>el('button',{textContent:x.title||'未命名',onclick:()=>{N=x;list();edit()}}))));
 if(n.ver?.length)m.append(el('div',{className:'row'},el('select',{onchange:e=>{const v=n.ver[e.target.value];if(!v)return;n.ver=[{t:Date.now(),title:n.title,blocks:cl(n.blocks)},...n.ver].slice(0,8);n.title=v.title;n.blocks=cl(v.blocks);save();list();edit()}},el('option',{value:'',textContent:'版本紀錄：選擇要還原的版本'}),...n.ver.map((v,k)=>el('option',{value:k,textContent:new Date(v.t).toLocaleString()})))))}
-function board(w,bar,b){let link=false,del=false,first=null;const area=el('div'),box=el('div',{className:'wb'},area),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('width',1200);svg.setAttribute('height',800);
-const lines=()=>{svg.replaceChildren();b.links.forEach(([p,q])=>{const a=b.cards.find(c=>c.id===p),z=b.cards.find(c=>c.id===q);if(!a||!z)return;const l=document.createElementNS(NS,'line');[['x1',a.x+75],['y1',a.y+45],['x2',z.x+75],['y2',z.y+45]].forEach(([k,v])=>l.setAttribute(k,v));svg.append(l)})};
+function board(w,bar,b){let link=false,del=false,cut=false,first=null;const area=el('div'),box=el('div',{className:'wb'},area),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('width',1200);svg.setAttribute('height',800);
+const lines=()=>{svg.replaceChildren();b.links.forEach(([p,q])=>{const a=b.cards.find(c=>c.id===p),z=b.cards.find(c=>c.id===q);if(!a||!z)return;const add=(t,o)=>{const n=document.createElementNS(NS,t);for(const k in o)n.setAttribute(k,o[k]);svg.append(n);return n},x1=a.x+75,y1=a.y+45,x2=z.x+75,y2=z.y+45,r=Math.atan2(y2-y1,x2-x1),tx=(x1+x2)/2+9*Math.cos(r),ty=(y1+y2)/2+9*Math.sin(r),pt=o=>(tx-18*Math.cos(r+o))+' '+(ty-18*Math.sin(r+o));
+add('line',{x1,y1,x2,y2});add('path',{d:'M'+tx+' '+ty+'L'+pt(.45)+'L'+pt(-.45)+'Z',style:'fill:var(--acc)'});
+if(cut){const hit=add('line',{x1,y1,x2,y2,style:'stroke:transparent;stroke-width:26;cursor:pointer'});hit.onclick=()=>{b.links=b.links.filter(l=>!(l[0]===p&&l[1]===q));save();lines()}}})};
 const show=()=>{area.replaceChildren(svg);b.cards.forEach(c=>{const h=el('b',{textContent:'⠿'}),d=el('div',{className:'card'+(c.id===first?' on':'')},h,el('textarea',{value:c.v,oninput:e=>{c.v=e.target.value;save()}}));d.style.left=c.x+'px';d.style.top=c.y+'px';let s=null;
 h.onpointerdown=e=>{if(del){b.cards=b.cards.filter(x=>x!==c);b.links=b.links.filter(l=>!l.includes(c.id));save();show();return}if(link){if(first&&first!==c.id){b.links.push([first,c.id]);first=null;save()}else first=c.id;show();return}s=[e.clientX-c.x,e.clientY-c.y];h.setPointerCapture(e.pointerId)};
 h.onpointermove=e=>{if(!s)return;c.x=Math.max(0,Math.min(1050,e.clientX-s[0]));c.y=Math.max(0,Math.min(700,e.clientY-s[1]));d.style.left=c.x+'px';d.style.top=c.y+'px';lines()};h.onpointerup=h.onpointercancel=()=>{if(s){s=null;save()}};area.append(d)});lines()};
-const mode=(t,f)=>el('button',{textContent:t,onclick:e=>{const on=!e.target.classList.contains('on');[lk,rm].forEach(x=>x.classList.remove('on'));e.target.classList.toggle('on',on);link=f==='l'&&on;del=f==='d'&&on;first=null;show()}}),lk=mode('連線','l'),rm=mode('刪便利貼','d');
-bar.append(el('button',{textContent:'＋便利貼',onclick:()=>{const k=b.cards.length;b.cards.push({id:uid(),x:box.scrollLeft+20+k%4*25,y:box.scrollTop+20+k%6*30,v:''});save();show()}}),lk,rm);show();w.append(box)}
-function grab(btn,o,folder){const g=el('span',{textContent:'⠿ '});g.style.touchAction='none';g.onclick=e=>e.stopPropagation();g.onpointerdown=e=>{e.preventDefault();g.setPointerCapture(e.pointerId)};
-g.onpointerup=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-f]')?.dataset.f;if(!t)return;if(folder){for(let p=t;p;p=S.folders.find(f=>f.id===p)?.p)if(p===o.id)return;o.p=t}else{if(o.f===t)return;o.f=t}save();list();if(o===N)edit()};btn.prepend(g)}
+const mode=(t,f)=>el('button',{textContent:t,onclick:e=>{const on=!e.target.classList.contains('on');[lk,ct,rm].forEach(x=>x.classList.remove('on'));e.target.classList.toggle('on',on);link=f==='l'&&on;del=f==='d'&&on;cut=f==='c'&&on;first=null;show()}}),lk=mode('連線','l'),rm=mode('刪便利貼','d'),ct=mode('刪線','c');
+bar.append(el('button',{textContent:'＋便利貼',onclick:()=>{const k=b.cards.length;b.cards.push({id:uid(),x:box.scrollLeft+20+k%4*25,y:box.scrollTop+20+k%6*30,v:''});save();show()}}),lk,ct,rm);show();w.append(box)}
+function grab(btn,o,folder){let wait,on=false,used=false,x0,y0;
+const over=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-f]');
+const clear=()=>document.querySelectorAll('[data-f]').forEach(x=>x.style.outline='');
+const stop=()=>{clearTimeout(wait);on=false;btn.style.opacity='';clear()};
+btn.onpointerdown=e=>{used=false;x0=e.clientX;y0=e.clientY;const id=e.pointerId;wait=setTimeout(()=>{on=used=true;btn.setPointerCapture(id);btn.style.opacity='.5';navigator.vibrate?.(30)},450)};
+btn.onpointermove=e=>{if(!on){if(Math.hypot(e.clientX-x0,e.clientY-y0)>8)clearTimeout(wait);return}clear();const t=over(e);if(t)t.style.outline='2px dashed var(--acc)'};
+btn.addEventListener('touchmove',e=>{if(on)e.preventDefault()},{passive:false});
+btn.oncontextmenu=e=>e.preventDefault();btn.onpointercancel=stop;
+btn.addEventListener('click',e=>{if(used){e.stopImmediatePropagation();used=false}},true);
+btn.onpointerup=e=>{const was=on,t=was&&over(e)?.dataset.f;stop();if(!t)return;if(folder){if(under(t,o.id))return;o.p=t}else{if(o.f===t)return;o.f=t}shut.delete(t);save();list();if(o===N)edit()}}
 function sure(b,fn){if(b.dataset.s)return fn();b.dataset.s=1;const t=b.textContent;b.textContent='再按一次確認';setTimeout(()=>{delete b.dataset.s;b.textContent=t},3000)}
 function addImg(f){if(!f||!N)return;const n=N,u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/im.width),c=el('canvas',{width:im.width*s,height:im.height*s});c.getContext('2d').drawImage(im,0,0,c.width,c.height);n.blocks.push({t:'img',v:c.toDataURL('image/webp',.85)});URL.revokeObjectURL(u);save();if(N===n)edit()};im.src=u}
 function draw(w,bar,b){const W=900,H=600*(b.sz||1),c=el('canvas',{width:W,height:H}),x=c.getContext('2d'),ink=el('canvas',{width:W,height:H}),g=ink.getContext('2d');
@@ -147,11 +195,11 @@ else{pts.push(p);g.moveTo(a,d);pts.forEach(q=>g.lineTo(...q))}g.stroke();paint()
 c.onpointerup=c.onpointercancel=()=>{drag=null;if(s){s=null;commit()}};
 const dot=el('button',{className:'dot'}),state=()=>{dot.textContent=b.lock?'🔒':'🔓';dot.ariaLabel=b.lock?'已鎖定，按一下開放繪畫':'按一下鎖定繪畫';dot.classList.toggle('on',!!b.lock);c.style.touchAction=b.lock?'auto':'none'};
 dot.onclick=()=>{b.lock=!b.lock;state();save()};state();w.lockBtn=dot;load(b.v);w.append(c)}
-$('#addF').onclick=()=>{const f={id:uid(),name:'新資料夾',p:F};S.folders.push(f);F=f.id;save();tree();list();$('#renF').click()};
+$('#addF').onclick=()=>{shut.delete(F);const f={id:uid(),name:'新資料夾',p:F};S.folders.push(f);F=f.id;save();tree();list();$('#renF').click()};
 $('#renF').onclick=()=>{const f=S.folders.find(f=>f.id===F),i=el('input',{value:f.name,onchange:()=>{f.name=i.value.trim()||f.name;save();tree()},onblur:()=>tree()});$('#tree').prepend(i);i.select()};
 $('#delF').onclick=e=>{if(F==='root')return say('根資料夾不能刪除');sure(e.target,()=>{const f=S.folders.find(f=>f.id===F);S.folders.forEach(c=>{if(c.p===F)c.p=f.p});S.notes.forEach(n=>{if(n.f===F)n.f=f.p});S.folders=S.folders.filter(x=>x!==f);F=f.p;save();tree();list()})};
-$('#addN').onclick=()=>{N={id:uid(),f:F,title:'',blocks:[{t:'text',v:''}]};S.notes.unshift(N);$('#q').value='';save();list();edit()};
-$('#q').oninput=list;
+$('#addN').onclick=()=>{shut.delete(F);N={id:uid(),f:F,title:'',blocks:[{t:'text',v:''}]};S.notes.unshift(N);$('#q').value='';save();list();edit()};
+$('#q').oninput=()=>{document.body.classList.remove('hide');list()};
 document.onpaste=e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)addImg(f)};
 $('#exp').onclick=()=>file('notebook-backup.json',new Blob([JSON.stringify(S)],{type:'application/json'}));
 $('#impB').onclick=()=>$('#imp').click();
